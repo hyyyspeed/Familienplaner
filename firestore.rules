@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember(code) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/families/$(code)).data.members;
+    }
+    match /families/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.members == [request.auth.uid];
+      allow update: if isMember(code) || (signedIn()
+        && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberInfo']));
+      match /{sub=**} {
+        allow read, write: if isMember(code);
+      }
+    }
+  }
+}
