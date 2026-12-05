@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "343451279661",
+    "project_id": "familienplaner-f4b3b",
+    "storage_bucket": "familienplaner-f4b3b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343451279661:android:219d2b490029a45ed2b3a4",
+        "android_client_info": {
+          "package_name": "familien.planer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHURX76bI_jnlxm9eWUCJODdItm4naOJ8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
