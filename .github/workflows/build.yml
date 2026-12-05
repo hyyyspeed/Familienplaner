@@ -54,7 +54,18 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/Familienplaner-1.0.${{ github.run_number }}.apk
 
+      - name: Signier-Werkzeug bereitstellen
+        run: |
+          mkdir -p tools
+          find ~/.gradle/caches -name 'apksig-*.jar' -not -name '*sources*' | head -1 | xargs -I{} cp {} tools/
+          ls tools
+
       - uses: actions/upload-artifact@v4
         with:
           name: Familienplaner-APK
           path: out/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apksig
+          path: tools/*.jar
