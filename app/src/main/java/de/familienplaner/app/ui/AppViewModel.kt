@@ -182,18 +182,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     notifyNew(list)
                 }
             },
-            listen(ShopItem.COL, ShopItem::from) { data = data.copy(shop = it) },
-            listen(Todo.COL, Todo::from) { data = data.copy(todos = it) },
-            listen(Meal.COL, Meal::from) { data = data.copy(meals = it) },
-            listen(Ride.COL, Ride::from) { data = data.copy(rides = it) },
-            listen(Trip.COL, Trip::from) { data = data.copy(trips = it) },
-            listen(Health.COL, Health::from) {
+            listen(ShopItem.COL, ShopItem.Companion::from) { data = data.copy(shop = it) },
+            listen(Todo.COL, Todo.Companion::from) { data = data.copy(todos = it) },
+            listen(Meal.COL, Meal.Companion::from) { data = data.copy(meals = it) },
+            listen(Ride.COL, Ride.Companion::from) { data = data.copy(rides = it) },
+            listen(Trip.COL, Trip.Companion::from) { data = data.copy(trips = it) },
+            listen(Health.COL, Health.Companion::from) {
                 data = data.copy(health = it)
                 reschedule()
             },
-            listen(Doc.COL, Doc::from) { data = data.copy(docs = it) },
-            listen(Cost.COL, Cost::from) { data = data.copy(costs = it) },
-            listen(ChatMsg.COL, ChatMsg::from) {
+            listen(Doc.COL, Doc.Companion::from) { data = data.copy(docs = it) },
+            listen(Cost.COL, Cost.Companion::from) { data = data.copy(costs = it) },
+            listen(ChatMsg.COL, ChatMsg.Companion::from) {
                 data = data.copy(chat = it.sortedBy { m -> m.at })
                 notifyChat(it)
             },

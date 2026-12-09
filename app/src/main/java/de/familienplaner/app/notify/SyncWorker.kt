@@ -38,7 +38,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             }
             prefs.lastSeenChat = newestChat
             Reminders.reschedule(applicationContext, prefs, me, repo.fetchEvents(code))
-            Reminders.rescheduleHealth(applicationContext, prefs, repo.fetchList(code, Health.COL, Health::from))
+            Reminders.rescheduleHealth(applicationContext, prefs, repo.fetchList(code, Health.COL, Health.Companion::from))
             Result.success()
         } catch (e: Exception) {
             Result.retry()
