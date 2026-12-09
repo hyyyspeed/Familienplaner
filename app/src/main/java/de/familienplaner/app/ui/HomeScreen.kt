@@ -5,10 +5,10 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,7 +67,6 @@ import de.familienplaner.app.data.startMillis
 import de.familienplaner.app.data.toLocalDateTime
 import java.time.LocalDate
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(vm: AppViewModel) {
     val fam = vm.family
@@ -91,7 +90,8 @@ fun HomeScreen(vm: AppViewModel) {
                     Tab.CHAT -> ChatTab(vm)
                 }
             }
-            if (!WindowInsets.isImeVisible) BottomNav(vm.tab) { vm.go(it) }
+            val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            if (!imeOpen) BottomNav(vm.tab) { vm.go(it) }
         }
         Sheets(vm)
     }
