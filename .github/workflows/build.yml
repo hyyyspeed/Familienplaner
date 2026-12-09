@@ -57,6 +57,12 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/Familienplaner-1.0.${{ github.run_number }}.apk
 
+      - name: Bildschirm-Test (Robolectric)
+        continue-on-error: true
+        run: |
+          ./gradlew --no-daemon testDebugUnitTest 2>&1 | tee test.log | tail -60
+          test ${PIPESTATUS[0]} -eq 0
+
       - name: Signier-Werkzeug bereitstellen
         run: |
           mkdir -p tools
@@ -76,6 +82,9 @@ jobs:
       - name: Ergebnis in Branch builds ablegen
         run: |
           mkdir -p /tmp/pub && cp out/*.apk tools/*.jar /tmp/pub/
+          mkdir -p /tmp/pub/screens && cp app/build/screens/*.png /tmp/pub/screens/ 2>/dev/null || true
+          cp test.log /tmp/pub/ 2>/dev/null || true
+          cp -r app/build/test-results/testDebugUnitTest /tmp/pub/test-results 2>/dev/null || true
           cd /tmp/pub
           git init -q -b builds
           git config user.name "github-actions"

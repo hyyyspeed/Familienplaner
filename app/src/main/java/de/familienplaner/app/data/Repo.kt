@@ -15,10 +15,10 @@ import java.util.Date
 import java.util.Locale
 
 class Repo(private val prefs: Prefs) {
-    private val auth = FirebaseAuth.getInstance()
-    private val db = FirebaseFirestore.getInstance()
+    private val auth by lazy { FirebaseAuth.getInstance() }
+    private val db by lazy { FirebaseFirestore.getInstance() }
 
-    val uid: String? get() = auth.currentUser?.uid
+    val uid: String? get() = runCatching { auth.currentUser?.uid }.getOrNull()
 
     suspend fun ensureSignedIn(): String {
         auth.currentUser?.let { return it.uid }

@@ -61,13 +61,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val backStack = ArrayDeque<Screen>()
 
     var family by mutableStateOf<Family?>(null)
-        private set
+        internal set
     var events by mutableStateOf<List<Event>>(emptyList())
-        private set
+        internal set
     var activity by mutableStateOf<List<Activity>>(emptyList())
-        private set
+        internal set
     var data by mutableStateOf(FamilyData())
-        private set
+        internal set
     var busy by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
