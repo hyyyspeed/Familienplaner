@@ -38,7 +38,7 @@ import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.material.icons.outlined.Work
+import androidx.compose.material.icons.outlined.Luggage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -264,7 +264,7 @@ private fun TodayPanels(vm: AppViewModel) {
             trips.isNotEmpty() -> "Arbeit und Übernachtungen"
             else -> "Niemand unterwegs"
         },
-        Icons.Outlined.Work, Duos.Gelb, "unterwegs" in vm.openPanels, { vm.togglePanel("unterwegs") },
+        Icons.Outlined.Luggage, Duos.Gelb, "unterwegs" in vm.openPanels, { vm.togglePanel("unterwegs") },
         alert = conf.isNotEmpty(),
         link = "Im Kalender ansehen" to { vm.showDay(conf.firstOrNull()?.day ?: trips.firstOrNull()?.fromDay?.coerceAtLeast(today) ?: today) },
     ) {

@@ -115,8 +115,10 @@ class ScreensTest {
         val vm = demoVm()
         rule.setContent { FamilyTheme { HomeScreen(vm) } }
         shot("1_heute")
+        rule.onNodeWithText("Alle zuklappen").performClick()
+        shot("1b_heute_zugeklappt")
         rule.onNodeWithText("Alle aufklappen").performClick()
-        shot("1b_heute_alle_offen")
+        rule.onNodeWithText("Übernehmen").performClick()
         vm.tab = Tab.KALENDER; vm.selectedDay = today.plusDays(3)
         shot("2_kalender")
         vm.tab = Tab.LISTEN; vm.listSeg = 0
