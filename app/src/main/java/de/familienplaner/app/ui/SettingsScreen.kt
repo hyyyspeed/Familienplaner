@@ -91,11 +91,24 @@ fun SettingsScreen(vm: AppViewModel) {
             }
 
             HorizontalDivider()
+            Text("Kinder", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Die Kinder haben kein eigenes Konto, tauchen aber in Terminen, Fahrten und Erinnerungen auf.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            var kids by remember(vm.family?.kids) { mutableStateOf(vm.family?.kids?.joinToString(", ") ?: "") }
+            OutlinedTextField(
+                value = kids, onValueChange = { kids = it }, label = { Text("Namen, mit Komma getrennt") },
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedButton(onClick = { vm.setKids(kids.split(',')) }, enabled = !vm.busy) { Text("Kinder speichern") }
+
+            HorizontalDivider()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Benachrichtigungen", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "Bei Änderungen durch andere und als Termin-Erinnerung. Im Hintergrund wird etwa alle 15 Minuten geprüft.",
+                        "Bei Änderungen durch andere, neuen Chat-Nachrichten, Termin- und Medikamenten-Erinnerungen. Im Hintergrund wird etwa alle 15 Minuten geprüft.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

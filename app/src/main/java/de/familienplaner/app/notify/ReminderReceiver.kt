@@ -6,9 +6,9 @@ import android.content.Intent
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val eventId = intent.getStringExtra("eventId") ?: return
+        val eventId = intent.getStringExtra("eventId") ?: ""
         val title = intent.getStringExtra("title") ?: return
         val text = intent.getStringExtra("text") ?: ""
-        Notifier.showReminder(context, eventId, "Erinnerung: $title", text)
+        Notifier.showReminder(context, eventId, if (eventId.isBlank()) title else "Erinnerung: $title", text)
     }
 }

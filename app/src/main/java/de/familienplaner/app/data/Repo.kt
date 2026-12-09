@@ -91,7 +91,8 @@ class Repo(private val prefs: Prefs) {
                     color = (m?.get("color") as? Number)?.toLong() ?: MEMBER_COLORS[i % MEMBER_COLORS.size],
                 )
             }
-            trySend(Family(code, snap.getString("name") ?: "Familie", members))
+            val kids = (snap.get("kids") as? List<*>)?.filterIsInstance<String>()?.filter { it.isNotBlank() }
+            trySend(Family(code, snap.getString("name") ?: "Familie", members, kids ?: Family.DEFAULT_KIDS))
         }
         awaitClose { reg.remove() }
     }
@@ -120,6 +121,49 @@ class Repo(private val prefs: Prefs) {
             .whereGreaterThan("at", Timestamp(Date(since)))
             .orderBy("at", Query.Direction.ASCENDING).limit(30)
             .get().await().documents.map { Activity.from(it.id, it.data ?: emptyMap()) }
+
+    suspend fun setKids(code: String, kids: List<String>) {
+        family(code).update("kids", kids).await()
+    }
+
+    /** Live list of one sub-collection, parsed with [parse]. */
+    fun <T> listFlow(code: String, col: String, parse: (String, Map<String, Any?>) -> T): Flow<List<T>> = callbackFlow {
+        val reg = family(code).collection(col).addSnapshotListener { snap, _ ->
+            if (snap != null) trySend(snap.documents.map { parse(it.id, it.data ?: emptyMap()) })
+        }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun <T> fetchList(code: String, col: String, parse: (String, Map<String, Any?>) -> T): List<T> =
+        family(code).collection(col).get().await().documents.map { parse(it.id, it.data ?: emptyMap()) }
+
+    /** Writes a document (new one when [id] is blank). Offline-safe: the local cache updates right away. */
+    fun put(code: String, col: String, id: String, data: Map<String, Any?>): String {
+        val c = family(code).collection(col)
+        val ref = if (id.isBlank()) c.document() else c.document(id)
+        ref.set(data)
+        return ref.id
+    }
+
+    fun patch(code: String, col: String, id: String, data: Map<String, Any?>) {
+        family(code).collection(col).document(id).update(data)
+    }
+
+    fun remove(code: String, col: String, id: String) {
+        family(code).collection(col).document(id).delete()
+    }
+
+    fun sendChat(code: String, text: String, sys: Boolean = false) {
+        family(code).collection(ChatMsg.COL).document().set(
+            mapOf("text" to text, "uid" to (uid ?: ""), "name" to prefs.myName, "at" to Timestamp.now(), "sys" to sys)
+        )
+    }
+
+    suspend fun fetchChatSince(code: String, since: Long): List<ChatMsg> =
+        family(code).collection(ChatMsg.COL)
+            .whereGreaterThan("at", Timestamp(Date(since)))
+            .orderBy("at", Query.Direction.ASCENDING).limit(30)
+            .get().await().documents.map { ChatMsg.from(it.id, it.data ?: emptyMap()) }
 
     /** Creates or updates an event and writes an activity entry describing the change. */
     fun saveEvent(code: String, edited: Event, old: Event?): String {
@@ -216,6 +260,7 @@ class Repo(private val prefs: Prefs) {
             if (old.subtasks != new.subtasks) parts += "Unterpunkte"
             if (old.recurrence != new.recurrence) parts += "Wiederholung"
             if (old.reminderMinutes != new.reminderMinutes) parts += "Erinnerung"
+            if (old.person != new.person) parts += "Person"
             return if (parts.isEmpty()) "" else parts.joinToString(", ") + " geändert"
         }
     }

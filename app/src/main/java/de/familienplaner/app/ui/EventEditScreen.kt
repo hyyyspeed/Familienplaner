@@ -96,6 +96,7 @@ fun EventEditScreen(vm: AppViewModel, eventId: String?, presetDate: LocalDate?) 
     var notes by remember { mutableStateOf(initial.notes) }
     var recurrence by remember { mutableStateOf(initial.recurrence) }
     var reminder by remember { mutableStateOf(initial.reminderMinutes) }
+    var person by remember { mutableStateOf(initial.person) }
     val participants = remember { mutableStateListOf<String>().apply { addAll(initial.participants) } }
     val subtasks = remember { mutableStateListOf<Subtask>().apply { addAll(initial.subtasks) } }
     var newSubtask by remember { mutableStateOf("") }
@@ -121,7 +122,7 @@ fun EventEditScreen(vm: AppViewModel, eventId: String?, presetDate: LocalDate?) 
             title = title.trim(), notes = notes.trim(), location = location.trim(),
             start = s, end = e, allDay = allDay, recurrence = recurrence,
             participants = participants.toList(), subtasks = allSubs.filter { it.text.isNotBlank() },
-            reminderMinutes = reminder,
+            reminderMinutes = reminder, person = person,
         )
     }
 
@@ -185,6 +186,11 @@ fun EventEditScreen(vm: AppViewModel, eventId: String?, presetDate: LocalDate?) 
                         )
                     }
                 }
+            }
+
+            vm.family?.let { fam ->
+                Text("Für wen (Farbe im Kalender)", style = MaterialTheme.typography.titleSmall)
+                PersonPicker(fam.persons, person, fam, allowNone = false) { person = if (person == it) "" else it }
             }
 
             Choice("Wiederholung", recurrence.label, Recurrence.entries.map { it.label }) { recurrence = Recurrence.entries[it] }
@@ -261,7 +267,7 @@ private fun Choice(label: String, value: String, options: List<String>, onPick: 
 }
 
 @Composable
-private fun DateDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+fun DateDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     )
@@ -280,7 +286,7 @@ private fun DateDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (Local
 }
 
 @Composable
-private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) -> Unit) {
+fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) -> Unit) {
     val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
     AlertDialog(
         onDismissRequest = onDismiss,

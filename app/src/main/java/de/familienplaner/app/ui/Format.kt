@@ -64,3 +64,33 @@ fun relativeTime(at: Long): String {
         else -> at.stamp()
     }
 }
+
+val WEEKDAY_SHORT = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+val WEEKDAY_LONG = listOf("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+
+/** „Mi 9.“ */
+fun LocalDate.shortLabel(): String = WEEKDAY_SHORT[dayOfWeek.value - 1] + " " + dayOfMonth + "."
+
+/** „Mittwoch, 9. Dezember“ */
+fun LocalDate.longLabel(): String = format(fmtDayLong).replaceFirstChar { it.uppercase() }
+
+fun tripRange(t: de.familienplaner.app.data.Trip): String =
+    if (t.fromDay == t.toDay) t.fromDay.shortLabel() else t.fromDay.shortLabel() + " – " + t.toDay.shortLabel()
+
+fun tripStay(t: de.familienplaner.app.data.Trip): String =
+    if (t.stay.isNotBlank()) "Übernachtung: " + t.stay else "ohne Übernachtung"
+
+fun euro(cents: Long): String {
+    val abs = kotlin.math.abs(cents)
+    val whole = java.text.NumberFormat.getIntegerInstance(DE).format(abs / 100)
+    return (if (cents < 0) "−" else "") + whole + "," + (abs % 100).toString().padStart(2, '0') + " €"
+}
+
+fun parseEuro(s: String): Long? {
+    var t = s.replace("€", "").replace(" ", "").trim()
+    t = if (',' in t) t.replace(".", "").replace(',', '.')
+    else if (Regex("\\.\\d{1,2}$").containsMatchIn(t) && t.count { it == '.' } == 1) t
+    else t.replace(".", "")
+    if (t.isEmpty()) return 0
+    return t.toDoubleOrNull()?.let { kotlin.math.round(it * 100).toLong() }
+}

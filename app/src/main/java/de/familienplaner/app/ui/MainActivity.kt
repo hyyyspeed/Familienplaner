@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,7 +21,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
+        )
         if (Build.VERSION.SDK_INT >= 33) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (savedInstanceState == null) handleIntent(intent)
         setContent { FamilyTheme { Root(vm) { finish() } } }
@@ -31,13 +35,19 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        vm.syncOutlook()
+    }
+
     override fun onStop() {
         super.onStop()
         SyncWorker.schedule(this)
     }
 
     private fun handleIntent(i: Intent?) {
-        vm.openEventFromNotification(i?.getStringExtra(Notifier.EXTRA_EVENT_ID))
+        if (i?.getBooleanExtra(Notifier.EXTRA_CHAT, false) == true) vm.openChatFromNotification()
+        else vm.openEventFromNotification(i?.getStringExtra(Notifier.EXTRA_EVENT_ID))
     }
 }
 

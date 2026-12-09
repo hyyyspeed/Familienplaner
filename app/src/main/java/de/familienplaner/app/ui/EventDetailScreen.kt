@@ -91,6 +91,7 @@ fun EventDetailScreen(vm: AppViewModel, eventId: String) {
                     modifier = Modifier.padding(start = 10.dp),
                 )
             }
+            eventPerson(e, fam).let { p -> Tag(p, personDuo(p, fam)) }
             InfoRow(Icons.Filled.AccessTime, o.rangeLabel())
             if (e.recurrence != Recurrence.NONE) InfoRow(Icons.Filled.Repeat, "Wiederholt sich: ${e.recurrence.label}")
             if (e.location.isNotBlank()) InfoRow(Icons.Filled.Place, e.location)

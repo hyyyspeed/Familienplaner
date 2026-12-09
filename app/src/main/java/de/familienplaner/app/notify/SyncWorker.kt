@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import de.familienplaner.app.FamilyApp
+import de.familienplaner.app.data.Health
 import java.util.concurrent.TimeUnit
 
 /** Runs about every 15 minutes: notifies about changes by others and refreshes reminders. */
@@ -29,7 +30,15 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 if (a.actorUid != me && prefs.notificationsEnabled) Notifier.showActivity(applicationContext, a)
             }
             prefs.lastSeenActivity = newest
+            val chatSince = prefs.lastSeenChat
+            var newestChat = chatSince
+            for (m in repo.fetchChatSince(code, chatSince)) {
+                if (m.at > newestChat) newestChat = m.at
+                if (m.uid != me && prefs.notificationsEnabled) Notifier.showChat(applicationContext, m)
+            }
+            prefs.lastSeenChat = newestChat
             Reminders.reschedule(applicationContext, prefs, me, repo.fetchEvents(code))
+            Reminders.rescheduleHealth(applicationContext, prefs, repo.fetchList(code, Health.COL, Health::from))
             Result.success()
         } catch (e: Exception) {
             Result.retry()

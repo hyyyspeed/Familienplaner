@@ -16,8 +16,17 @@ data class Family(
     val code: String,
     val name: String,
     val members: List<Member>,
+    val kids: List<String> = DEFAULT_KIDS,
 ) {
     fun member(uid: String?): Member? = members.firstOrNull { it.uid == uid }
+
+    /** Everyone who can be tagged: the parents (app users), the kids, and the whole family. */
+    val persons: List<String> get() = members.map { it.name } + kids + FAMILY
+
+    companion object {
+        const val FAMILY = "Familie"
+        val DEFAULT_KIDS = listOf("Kind 1", "Kind 2")
+    }
 }
 
 data class Subtask(
@@ -54,6 +63,7 @@ data class Event(
     val participants: List<String> = emptyList(),
     val subtasks: List<Subtask> = emptyList(),
     val reminderMinutes: Int? = null,
+    val person: String = "",
     val createdBy: String = "",
     val createdByName: String = "",
     val createdAt: Long = 0,
@@ -72,6 +82,7 @@ data class Event(
         "participants" to participants,
         "subtasks" to subtasks.map { it.toMap() },
         "reminderMinutes" to reminderMinutes,
+        "person" to person,
         "createdBy" to createdBy,
         "createdByName" to createdByName,
         "createdAt" to Timestamp(java.util.Date(createdAt)),
@@ -97,6 +108,7 @@ data class Event(
             subtasks = (d["subtasks"] as? List<*>)?.filterIsInstance<Map<*, *>>()?.map { Subtask.from(it) }
                 ?: emptyList(),
             reminderMinutes = (d["reminderMinutes"] as? Number)?.toInt(),
+            person = d["person"] as? String ?: "",
             createdBy = d["createdBy"] as? String ?: "",
             createdByName = d["createdByName"] as? String ?: "",
             createdAt = (d["createdAt"] as? Timestamp)?.toDate()?.time ?: 0,
